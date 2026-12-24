@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  # Reads two public repositories. It runs only on main, so an outage elsewhere
+  # never blocks a contributor's pull request.
+  live:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Real pnpm and npm lock files are understood
+        run: |
+          go run ./cmd/forkready check stellar/laboratory blend-capital/blend-sdk-js | tee out.txt || true
+          test "$(grep -c '@stellar/stellar-sdk [0-9]' out.txt)" -ge 2

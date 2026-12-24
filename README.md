@@ -2,13 +2,13 @@
 
 **Shows which Stellar projects appear ready for the next network upgrade, before it happens.**
 
-![Status](https://img.shields.io/badge/status-design%20stage-orange.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** design stage. There is no working code yet. We also want to speak with the teams behind the closest existing tools before we build.
+> **Status:** the first version checks JavaScript and TypeScript projects from the command line. There is no public board yet.
 
 ## Contents
 
-[Problem](#the-problem) · [Solution](#the-solution) · [How it will work](#how-it-will-work) · [Results](#what-the-results-will-mean) · [Try it by hand](#try-the-idea-by-hand) · [Roadmap](#roadmap) · [Contributing](#contributing)
+[Problem](#the-problem) · [Solution](#the-solution) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Results](#what-the-results-mean) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
 ## The problem
 
@@ -23,16 +23,49 @@ Each team can check its own project. Nobody can easily see the whole picture: ho
 
 ## The solution
 
-`forkready` will read the public code of many Stellar projects, find which SDK version each one uses, compare it with the version the next upgrade needs, and show the result on one board.
+`forkready` reads the lock file of each project, finds which Stellar SDK version is installed, and compares it with the version Stellar lists for an upgrade. One command can check many projects. A public board comes later.
+
+## Quick start
+
+You need [Go](https://go.dev/dl/) 1.25 or newer. No account or key is needed.
+
+```bash
+git clone https://github.com/forkready/forkready
+cd forkready
+go run ./cmd/forkready check --sample
+```
+
+`--sample` uses invented projects, offline:
 
 ```text
-Example of the planned output. The projects are invented.
-
-Protocol NN readiness
-  example-wallet     appears ready       stellar-sdk 17.1.0
-  example-indexer    appears not ready   go-stellar-sdk 0.4.0, needs 0.6.0
-  example-dex        unknown             no lock file found
+Protocol 30 (on mainnet since 2026-11-23)
+  example-wallet: appears ready
+    @stellar/stellar-sdk 17.4.0
+  example-indexer: appears not ready
+    @stellar/stellar-sdk 16.4.1, older than 17.3.0
+  example-exchange: unknown
+    several versions are installed, and the file does not say which one is used: @stellar/stellar-sdk 17.5.0; @stellar/stellar-sdk 14.2.0, older than 17.3.0
+  example-website: unknown
+    no Stellar SDK was found in the lock file
+1 appear ready, 1 appear not ready, 2 unknown
+Versions from https://developers.stellar.org/docs/networks/software-versions
 ```
+
+Check your own project, or a public one:
+
+```bash
+go run ./cmd/forkready check ../my-project
+go run ./cmd/forkready check stellar/laboratory
+go run ./cmd/forkready check --list projects.txt
+```
+
+Add `--json` for output another program can read. `--protocol` chooses the upgrade. Flags go before projects.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every project appears ready |
+| 1 | At least one project appears not ready |
+| 2 | Wrong usage, or at least one result is unknown |
 
 ## Who it is for
 
@@ -42,22 +75,22 @@ Protocol NN readiness
 | Validator | Is the ecosystem ready enough to vote yes? |
 | Wallet or exchange | Will the services we depend on survive the upgrade? |
 
-## How it will work
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Project list] --> B[collector<br/>read public dependency files]
-    B --> C[detector<br/>find SDK and version]
-    D[Upgrade rules<br/>smallest version needed] --> E[decider<br/>compare]
+    A[Project list] --> B[collector<br/>get the lock file]
+    B --> C[lockfile<br/>find SDK versions]
+    D[rules<br/>first version listed] --> E[decider<br/>compare]
     C --> E
-    E --> F[Report and board]
+    E --> F[Text or JSON]
 ```
 
 | Part | Job | Input | Output |
 |---|---|---|---|
-| `collector` | Fetch public dependency files | Repository address | File contents |
-| `detector` | Find Stellar SDKs and versions | `package-lock.json`, `Cargo.lock`, `go.mod` | SDK name and version |
-| `rules` | Hold what each upgrade needs | One data file per upgrade | Smallest version, with its source |
+| `collector` | Get the lock file | Folder or GitHub repository | File contents |
+| `lockfile` | Find installed versions | `pnpm-lock.yaml`, `package-lock.json` | SDK name and versions |
+| `rules` | Hold what each upgrade needs | One data file per upgrade | First listed version, with its source |
 | `decider` | Compare, without using the network | Versions and rules | One result with its reason |
 | `report` | Print the answer | Results | Text or JSON |
 
@@ -65,59 +98,59 @@ flowchart LR
 
 - **Prefer lock files.** `package.json` may say `^17.0.0`, which allows many versions. The lock file says which one was installed.
 - **Upgrade rules are data, not code.** A new upgrade should need a new file with sources, not a new release.
-- **Reuse before writing.** Good single-project scanners exist. If one can be used inside `forkready`, we will use it and send improvements back.
+- **The first listed version is enough.** Stellar often lists newer versions later. Asking for the newest would call projects unready that already understand the protocol.
+- **Mixed copies mean unknown.** A project can install one SDK itself and an older one through another package. The file does not say which one the app uses, so we do not guess.
+- **Reuse where it helps.** Good single-project scanners exist. If you maintain one, we would like to share rules and test files with you.
 
-## What the results will mean
+## What the results mean
 
 | Result | Meaning |
 |---|---|
-| appears ready | The public code uses a new enough version |
-| appears not ready | The public code uses a version that is too old |
-| unknown | The version could not be found |
+| appears ready | Every installed copy is at least the first version Stellar lists for the protocol |
+| appears not ready | Every installed copy is older |
+| unknown | No SDK or lock file was found, or some copies are new enough and some are not |
 
 We say **appears** on purpose. A team may run something different from what it has published. The board will never be a list for shaming people. Any team can correct its entry, and we aim to contact teams before a deadline.
 
-## Try the idea by hand
+## What works and what does not
 
-You can check one public JavaScript project yourself. Replace `<OWNER>` and `<REPO>`:
+| Works now | Not yet |
+|---|---|
+| `pnpm-lock.yaml` and `package-lock.json` | Yarn, Bun, Rust, Go and Python |
+| Folders and public GitHub repositories | Lock files outside the main folder |
+| Protocol 30 | Earlier and later protocols |
+| Text and JSON output | A public board and reminders |
 
-```bash
-curl -s https://raw.githubusercontent.com/<OWNER>/<REPO>/HEAD/package.json | grep -i stellar
-```
-
-Then compare the version with the [software versions Stellar publishes](https://developers.stellar.org/docs/networks/software-versions) for each protocol. Now imagine doing that for a hundred projects before every vote.
-
-## First version
-
-It is finished when all of these are true:
-
-- [ ] One command checks one public repository.
-- [ ] It understands `package-lock.json` first; other files follow as separate issues.
-- [ ] Tests cover ready, not ready, no Stellar SDK, and an unreadable file.
-- [ ] It runs on saved sample projects without a network or a GitHub key.
-- [ ] Each upgrade rule links to an official source.
-
-Planned layout:
+## Project structure
 
 ```text
-cmd/forkready/        command line
-internal/collector/   fetch public files
-internal/detector/    one reader per file type
-internal/rules/       load upgrade rules
-internal/decider/     compare versions
+cmd/forkready/        command line and exit codes
+rules/                one JSON file for each protocol upgrade
+internal/collector/   gets a lock file from a folder or GitHub
+internal/lockfile/    one reader for each kind of lock file
+internal/version/     compares version numbers
+internal/decider/     chooses the result (no network)
 internal/report/      text and JSON
-rules/                one data file per protocol upgrade
-testdata/             saved sample projects
+internal/sample/      invented projects
+projects.txt          public projects to check
 ```
 
-Planned language: Go.
+The code uses only Go's standard library.
+
+## Tests
+
+```bash
+go vet ./...
+go test -race ./...
+```
+
+Tests use small files and a local web server. On `main`, GitHub also reads two real repositories.
 
 ## Roadmap
 
 | Stage | Work |
 |---|---|
-| 0. Talk first | Contact the teams behind similar tools |
-| 1. One project | JavaScript lock files and one upgrade rule |
+| 1. One project (done) | JavaScript lock files and one upgrade rule |
 | 2. More languages | Rust, Go and Python |
 | 3. Twenty projects | A project list with a way to correct entries |
 | 4. The board | [Public website](https://github.com/forkready/web) |
@@ -125,7 +158,7 @@ Planned language: Go.
 
 ## Similar work
 
-[stellar-p30-check](https://github.com/Protocol-30/stellar-p30-check), [Stellar Upgrade Radar](https://github.com/UprarLabs/stellar-upgrade-radar) and [ForgeCheck](https://github.com/SoraForge/ForgeCheck) check one project at a time. `forkready` aims to show many projects together. If one of these teams would like to build the board with us, please open an issue.
+[stellar-p30-check](https://github.com/Protocol-30/stellar-p30-check), [Stellar Upgrade Radar](https://github.com/UprarLabs/stellar-upgrade-radar) and [ForgeCheck](https://github.com/SoraForge/ForgeCheck) check one project in depth. `forkready` looks at many projects together and checks only the SDK version. If you maintain one of these tools and would like to work together, please open an issue.
 
 ## Contributing
 

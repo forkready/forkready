@@ -1,0 +1,9 @@
+{
+  "protocol": 30,
+  "mainnet_date": "2026-11-23",
+  "source": "https://developers.stellar.org/docs/networks/software-versions",
+  "sdks": [
+    {"name": "@stellar/stellar-sdk", "version": "17.3.0"},
+    {"name": "stellar-sdk", "version": "17.3.0", "note": "this package has moved to @stellar/stellar-sdk"}
+  ]
+}

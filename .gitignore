@@ -1,0 +1,4 @@
+/forkready
+/bin/
+*.out
+.env

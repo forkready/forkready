@@ -1,0 +1,8 @@
+# Public Stellar projects, one GitHub repository on each line.
+# Being on this list says nothing good or bad about a project. To correct,
+# explain or remove an entry, open an issue or a pull request.
+stellar/laboratory
+stellar/laboratory-backend
+stellar/passkey-kit
+Creit-Tech/Stellar-Wallets-Kit
+blend-capital/blend-sdk-js

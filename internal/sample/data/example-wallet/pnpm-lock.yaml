@@ -1,0 +1,19 @@
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    dependencies:
+      '@stellar/stellar-sdk':
+        specifier: ^17.0.0
+        version: 17.4.0
+
+packages:
+
+  '@stellar/stellar-sdk@17.4.0':
+    resolution: {integrity: sha512-invented}
+    engines: {node: '>=20.0.0'}
+
+snapshots:
+
+  '@stellar/stellar-sdk@17.4.0': {}
