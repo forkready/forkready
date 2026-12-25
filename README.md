@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/forkready/forkready/actions/workflows/ci.yml/badge.svg)](https://github.com/forkready/forkready/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** the first version checks JavaScript and TypeScript projects from the command line. The [board](https://github.com/forkready/web) is built but not published yet.
+> **Status:** the first version checks JavaScript and TypeScript projects from the command line. The board is online at **[forkready.github.io/web](https://forkready.github.io/web/)**, renewed every day.
 
 ## Contents
 
@@ -119,7 +119,7 @@ We say **appears** on purpose. A team may run something different from what it h
 | `pnpm-lock.yaml` and `package-lock.json` | Yarn, Bun, Rust, Go and Python |
 | Folders and public GitHub repositories | Lock files outside the main folder |
 | Protocol 30 | Earlier and later protocols |
-| Text and JSON output | A published board, and reminders |
+| Text and JSON output | Reminders for teams |
 
 ## Project structure
 
