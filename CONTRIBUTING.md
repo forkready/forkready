@@ -18,6 +18,8 @@ Both work offline and without a key. Run `gofmt -w .` and `go vet ./...` before 
 - **Add a project:** add its repository to `projects.txt` in alphabetical order.
 - **Add an upgrade:** copy the newest file in `rules/`, link the official source, and raise `Latest` in `rules/rules.go`.
 
+Then read [docs/architecture.md](docs/architecture.md). It shows which files to change for common tasks.
+
 ## Pick an issue
 
 1. Choose an open issue that is not assigned and does not depend on an unfinished one.

@@ -2,9 +2,9 @@
 
 **Shows which Stellar projects appear ready for the next network upgrade, before it happens.**
 
-![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/forkready/forkready/actions/workflows/ci.yml/badge.svg)](https://github.com/forkready/forkready/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** the first version checks JavaScript and TypeScript projects from the command line. There is no public board yet.
+> **Status:** the first version checks JavaScript and TypeScript projects from the command line. The [board](https://github.com/forkready/web) is built but not published yet.
 
 ## Contents
 
@@ -24,6 +24,14 @@ Each team can check its own project. Nobody can easily see the whole picture: ho
 ## The solution
 
 `forkready` reads the lock file of each project, finds which Stellar SDK version is installed, and compares it with the version Stellar lists for an upgrade. One command can check many projects. A public board comes later.
+
+## Who it is for
+
+| Person | Question it answers |
+|---|---|
+| Project team | Are we ready, and what exactly must we update? |
+| Validator | Is the ecosystem ready enough to vote yes? |
+| Wallet or exchange | Will the services we depend on survive the upgrade? |
 
 ## Quick start
 
@@ -66,14 +74,6 @@ Add `--json` for output another program can read. `--protocol` chooses the upgra
 | 0 | Every project appears ready |
 | 1 | At least one project appears not ready |
 | 2 | Wrong usage, or at least one result is unknown |
-
-## Who it is for
-
-| Person | Question it answers |
-|---|---|
-| Project team | Are we ready, and what exactly must we update? |
-| Validator | Is the ecosystem ready enough to vote yes? |
-| Wallet or exchange | Will the services we depend on survive the upgrade? |
 
 ## How it works
 
@@ -119,7 +119,7 @@ We say **appears** on purpose. A team may run something different from what it h
 | `pnpm-lock.yaml` and `package-lock.json` | Yarn, Bun, Rust, Go and Python |
 | Folders and public GitHub repositories | Lock files outside the main folder |
 | Protocol 30 | Earlier and later protocols |
-| Text and JSON output | A public board and reminders |
+| Text and JSON output | A published board, and reminders |
 
 ## Project structure
 
@@ -136,6 +136,8 @@ projects.txt          public projects to check
 ```
 
 The code uses only Go's standard library.
+
+[docs/architecture.md](docs/architecture.md) explains how the parts work together, what happens when something fails, and which files to change for common tasks.
 
 ## Tests
 
