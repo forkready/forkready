@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/forkready/forkready/internal/collector"
@@ -39,6 +40,21 @@ func TestWrongUsage(t *testing.T) {
 	} {
 		if code, _ := exec(args...); code != 2 {
 			t.Errorf("%v: exit %d, want 2", args, code)
+		}
+	}
+}
+
+func TestProjectListIsSortedAndHasNoRepeats(t *testing.T) {
+	projects, err := readList("../../projects.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range projects {
+		if strings.Count(p, "/") != 1 {
+			t.Errorf("%q is not written as owner/name", p)
+		}
+		if i > 0 && strings.ToLower(projects[i-1]) >= strings.ToLower(p) {
+			t.Errorf("%s must come before %s, and only once", p, projects[i-1])
 		}
 	}
 }

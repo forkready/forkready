@@ -27,6 +27,13 @@ func TestVersions(t *testing.T) {
 		{"pnpm 7", "pnpm-lock.yaml", "lockfileVersion: 5.4\npackages:\n  /@stellar/stellar-sdk/11.0.0_react@17.0.0:\n    dev: false\n", []string{"11.0.0"}},
 		{"pnpm with Windows line ends", "pnpm-lock.yaml", "lockfileVersion: '9.0'\r\npackages:\r\n  '@stellar/stellar-sdk@17.4.0':\r\n", []string{"17.4.0"}},
 		{"a warning that names the package", "pnpm-lock.yaml", "lockfileVersion: '9.0'\npackages:\n  'old@1.0.0':\n    deprecated: 'use @stellar/stellar-sdk@17.4.0:'\n", nil},
+		{"yarn 1", "yarn.lock", "# yarn lockfile v1\n\n\"@stellar/stellar-sdk@^13.0.0\", \"@stellar/stellar-sdk@^13.1.0\":\n  version \"13.3.0\"\n  dependencies:\n    version \"1.0.0\"\n\n\"@stellar/stellar-sdk@17.4.0\":\n  version \"17.4.0\"\n", []string{"13.3.0", "17.4.0"}},
+		{"yarn 1, under another name", "yarn.lock", "# yarn lockfile v1\n\"sdk@npm:@stellar/stellar-sdk@^17.0.0\":\n  version \"17.4.0\"\n", []string{"17.4.0"}},
+		{"yarn 1, another package under this name", "yarn.lock", "# yarn lockfile v1\n\"@stellar/stellar-sdk@npm:left-pad@^1.0.0\":\n  version \"1.3.0\"\n", nil},
+		{"yarn 1, Windows line ends", "yarn.lock", "# yarn lockfile v1\r\n\"@stellar/stellar-sdk@^17.0.0\":\r\n  version \"17.4.0\"\r\n", []string{"17.4.0"}},
+		{"yarn 2 and newer", "yarn.lock", "__metadata:\n  version: 8\n\n\"@stellar/stellar-sdk@npm:^17.0.0\":\n  version: 17.4.0\n  resolution: \"@stellar/stellar-sdk@npm:17.4.0\"\n  dependencies:\n    \"@stellar/stellar-sdk\": \"npm:^1.0.0\"\n\n\"@stellar/stellar-sdk@npm:13.0.0\":\n  version: 13.0.0\n  resolution: \"@stellar/stellar-sdk@npm:13.0.0\"\n", []string{"13.0.0", "17.4.0"}},
+		{"yarn 2, under another name", "yarn.lock", "__metadata:\n  version: 8\n\"sdk@npm:@stellar/stellar-sdk@^17.0.0\":\n  version: 17.4.0\n  resolution: \"@stellar/stellar-sdk@npm:17.4.0\"\n", []string{"17.4.0"}},
+		{"yarn 2, the project itself", "yarn.lock", "__metadata:\n  version: 8\n\"@stellar/stellar-sdk@workspace:.\":\n  version: 0.0.0-use.local\n  resolution: \"@stellar/stellar-sdk@workspace:.\"\n", nil},
 	} {
 		got, err := Versions(tt.file, []byte(tt.data), []string{sdk})
 		if err != nil || !slices.Equal(got[sdk], tt.want) {
@@ -41,7 +48,10 @@ func TestVersionsRefusesWhatItCannotRead(t *testing.T) {
 		"not a lock file":    {"package-lock.json", `{"name":"x"}`},
 		"empty pnpm":         {"pnpm-lock.yaml", ""},
 		"future pnpm format": {"pnpm-lock.yaml", "lockfileVersion: '12.0'\n"},
-		"yarn":               {"yarn.lock", ""},
+		"empty yarn":         {"yarn.lock", ""},
+		"future yarn 1":      {"yarn.lock", "# yarn lockfile v2\n"},
+		"another format":     {"yarn.lock", "lockfileVersion: '9.0'\n"},
+		"unknown lock file":  {"bun.lock", "{}"},
 	} {
 		if got, err := Versions(in[0], []byte(in[1]), []string{sdk}); err == nil {
 			t.Errorf("%s was read as %v", name, got)

@@ -1,8 +1,31 @@
-# Public Stellar projects, one GitHub repository on each line.
-# Being on this list says nothing good or bad about a project. To correct,
+# Public Stellar projects, one GitHub repository on each line, in alphabetical
+# order. Being on this list says nothing good or bad about a project. To correct,
 # explain or remove an entry, open an issue or a pull request.
+#
+# A project can be listed if
+#   - it is an app, a library or a service for Stellar, and not a demo or a course
+#   - its public code changed in the last 90 days when it was added, because old
+#     public code says little about what a team runs today
+#   - its lock file is in the main folder and names a Stellar SDK
+# The result is never a reason to add a project or to leave it out.
+allbridge-io/allbridge-core-js-sdk
+blend-capital/blend-sdk-js
+blend-capital/blend-ui
+Creit-Tech/Stellar-Wallets-Kit
+LedgerHQ/ledger-live
+OpenZeppelin/role-manager
+paltalabs/defindex-sdk
+reflector-network/reflector-node
+RozoAI/intent-pay
+stellar/freighter
+stellar/freighter-mobile
 stellar/laboratory
 stellar/laboratory-backend
 stellar/passkey-kit
-Creit-Tech/Stellar-Wallets-Kit
-blend-capital/blend-sdk-js
+stellar/stellar-disbursement-platform-frontend
+stellar/stellar-mpp-sdk
+stellar/typescript-wallet-sdk
+stellar/x402-stellar
+stellarterm/stellarterm
+trezor/trezor-suite
+Trustless-Work/dApp-Trustless-Work

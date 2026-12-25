@@ -11,7 +11,7 @@ import (
 )
 
 // Names lists the files that can be read, in the order they are looked for.
-var Names = []string{"pnpm-lock.yaml", "package-lock.json"}
+var Names = []string{"pnpm-lock.yaml", "package-lock.json", "yarn.lock"}
 
 // Versions returns every installed version of the named packages, sorted and
 // without repeats. A project can hold several versions of the same package.
@@ -28,6 +28,8 @@ func Versions(file string, data []byte, names []string) (map[string][]string, er
 		err = npm(data, add)
 	case "pnpm-lock.yaml":
 		err = pnpm(string(data), add)
+	case "yarn.lock":
+		err = yarn(string(data), add)
 	default:
 		err = fmt.Errorf("%s is not a lock file that can be read yet", file)
 	}
@@ -130,4 +132,85 @@ func pnpm(text string, add func(name, version string)) error {
 		return errors.New("read pnpm-lock.yaml: it has no lockfileVersion")
 	}
 	return nil
+}
+
+// yarn reads two formats. Yarn 1 names a package only in the heading:
+//
+//	"@stellar/stellar-sdk@^17.0.0", "@stellar/stellar-sdk@^17.3.0":
+//	  version "17.4.0"
+//
+// Yarn 2 and newer also has a __metadata section, and a line with the name that
+// was really installed:
+//
+//	"@stellar/stellar-sdk@npm:^17.0.0":
+//	  version: 17.4.0
+//	  resolution: "@stellar/stellar-sdk@npm:17.4.0"
+//
+// A file that is neither is refused instead of being guessed at.
+func yarn(text string, add func(name, version string)) error {
+	classic, modern := false, false
+	heading, version, resolution := "", "", ""
+	flush := func() {
+		name := yarnName(heading)
+		if modern {
+			var from string
+			name, from = splitName(resolution)
+			if strings.HasPrefix(from, "workspace:") {
+				name = "" // the project itself, not something it installs
+			}
+		}
+		add(name, version)
+		heading, version, resolution = "", "", ""
+	}
+	for line := range strings.Lines(text) {
+		line = strings.TrimRight(line, "\r\n")
+		switch {
+		case strings.HasPrefix(line, "# yarn lockfile v"):
+			if line != "# yarn lockfile v1" {
+				return fmt.Errorf("read yarn.lock: %q is not supported", strings.TrimPrefix(line, "# "))
+			}
+			classic = true
+		case line == "" || line[0] == '#':
+		case line == "__metadata:":
+			modern = true
+		case line[0] != ' ':
+			flush()
+			heading = strings.TrimSuffix(line, ":")
+		case strings.HasPrefix(line, "  ") && !strings.HasPrefix(line, "   ") && heading != "":
+			key, value, _ := strings.Cut(strings.TrimSpace(line), " ")
+			value = strings.Trim(value, `"`)
+			switch strings.TrimSuffix(key, ":") {
+			case "version":
+				version = value
+			case "resolution":
+				resolution = value
+			}
+		}
+	}
+	flush()
+	if classic == modern {
+		return errors.New("read yarn.lock: the format is not known")
+	}
+	return nil
+}
+
+// yarnName returns the package behind a Yarn 1 heading. In "sdk@npm:real@^1.0.0"
+// the package real is installed under the name sdk.
+func yarnName(heading string) string {
+	first, _, _ := strings.Cut(heading, ",")
+	name, wanted := splitName(strings.Trim(first, `"`))
+	if real, ok := strings.CutPrefix(wanted, "npm:"); ok {
+		name, _ = splitName(real)
+	}
+	return name
+}
+
+// splitName cuts at the first @ that does not belong to the name itself, as the
+// one in @stellar/stellar-sdk does.
+func splitName(s string) (name, rest string) {
+	if i := strings.Index(strings.TrimPrefix(s, "@"), "@"); i >= 0 {
+		i += len(s) - len(strings.TrimPrefix(s, "@"))
+		return s[:i], s[i+1:]
+	}
+	return s, ""
 }

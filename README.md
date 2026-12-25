@@ -23,7 +23,7 @@ Each team can check its own project. Nobody can easily see the whole picture: ho
 
 ## The solution
 
-`forkready` reads the lock file of each project, finds which Stellar SDK version is installed, and compares it with the version Stellar lists for an upgrade. One command can check many projects. A public board comes later.
+`forkready` reads the lock file of each project, finds which Stellar SDK version is installed, and compares it with the version Stellar lists for an upgrade. One command can check many projects. The [public board](https://forkready.github.io/web/) shows the result for the projects in our list.
 
 ## Who it is for
 
@@ -89,7 +89,7 @@ flowchart LR
 | Part | Job | Input | Output |
 |---|---|---|---|
 | `collector` | Get the lock file | Folder or GitHub repository | File contents |
-| `lockfile` | Find installed versions | `pnpm-lock.yaml`, `package-lock.json` | SDK name and versions |
+| `lockfile` | Find installed versions | `pnpm-lock.yaml`, `package-lock.json`, `yarn.lock` | SDK name and versions |
 | `rules` | Hold what each upgrade needs | One data file per upgrade | First listed version, with its source |
 | `decider` | Compare, without using the network | Versions and rules | One result with its reason |
 | `report` | Print the answer | Results | Text or JSON |
@@ -110,13 +110,15 @@ flowchart LR
 | appears not ready | Every installed copy is older |
 | unknown | No SDK or lock file was found, or some copies are new enough and some are not |
 
-We say **appears** on purpose. A team may run something different from what it has published. The board will never be a list for shaming people. Any team can correct its entry, and we aim to contact teams before a deadline.
+"Appears not ready" does not mean that an app is broken. An app that never meets the new kinds of data can go on working with an older SDK.
+
+We say **appears** on purpose. A team may run something different from what it has published. The board will never be a list for shaming people. [projects.txt](projects.txt) says how projects are chosen, and the result plays no part in it. Any team can correct its entry, and we aim to contact teams before a deadline.
 
 ## What works and what does not
 
 | Works now | Not yet |
 |---|---|
-| `pnpm-lock.yaml` and `package-lock.json` | Yarn, Bun, Rust, Go and Python |
+| `pnpm-lock.yaml`, `package-lock.json` and `yarn.lock` | Bun, Rust, Go and Python |
 | Folders and public GitHub repositories | Lock files outside the main folder |
 | Protocol 30 | Earlier and later protocols |
 | Text and JSON output | Reminders for teams |
@@ -154,7 +156,7 @@ Tests use small files and a local web server. On `main`, GitHub also reads two r
 |---|---|
 | 1. One project (done) | JavaScript lock files and one upgrade rule |
 | 2. More languages | Rust, Go and Python |
-| 3. Twenty projects | A project list with a way to correct entries |
+| 3. Twenty projects (done) | A project list with a way to correct entries |
 | 4. The board | [Public website](https://github.com/forkready/web) |
 | 5. Reminders | Tell teams that ask for it before each vote |
 

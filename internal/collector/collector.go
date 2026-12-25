@@ -11,12 +11,13 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 
 	"github.com/forkready/forkready/internal/lockfile"
 )
 
 // ErrNoLockFile means that none of the known lock files was found.
-var ErrNoLockFile = errors.New("no lock file that can be read was found in the main folder (pnpm-lock.yaml or package-lock.json)")
+var ErrNoLockFile = errors.New("no lock file that can be read was found in the main folder (" + strings.Join(lockfile.Names, ", ") + ")")
 
 const maxFile = 50 << 20
 
